@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7c3aed">
+<title>مسابقة الكتاب المقدس – ملوك الثاني 25</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple: #7c3aed;
+  --pink: #ec4899;
+  --teal: #06b6d4;
+  --orange: #f97316;
+  --green: #16a34a;
+  --green-bg: #dcfce7;
+  --red: #dc2626;
+  --red-bg: #fee2e2;
+  --ink: #271b3f;
+  --muted: #64597c;
+  --line: #ede9fe;
+  --card: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font-family: 'Cairo', Tahoma, Arial, sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #f3e8ff 0%, #fce7f3 35%, #cffafe 70%, #ffedd5 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.app {
+  width: min(760px, 100%);
+  background: var(--card);
+  border-radius: 28px;
+  box-shadow: 0 20px 55px rgba(124, 58, 237, 0.16), 0 4px 16px rgba(236, 72, 153, 0.08);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+header {
+  background: linear-gradient(125deg, #7c3aed 0%, #db2777 52%, #f97316 100%);
+  color: #ffffff;
+  padding: 28px 28px 24px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+header::before,
+header::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+header::before {
+  width: 140px;
+  height: 140px;
+  top: -50px;
+  right: -35px;
+}
+header::after {
+  width: 100px;
+  height: 100px;
+  bottom: -40px;
+  left: -25px;
+}
+
+header .small {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 5px 16px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+  letter-spacing: 0.2px;
+}
+
+header h1 {
+  font-size: clamp(22px, 4.2vw, 31px);
+  font-weight: 800;
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  position: relative;
+  z-index: 1;
+}
+
+main {
+  padding: clamp(22px, 4vw, 36px);
+}
+
+.screen {
+  display: none;
+}
+
+.screen.active {
+  display: block;
+  animation: fadeSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.question-wrap.fade-in {
+  animation: fadeSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shakeWrong {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-8px); }
+  36% { transform: translateX(7px); }
+  54% { transform: translateX(-6px); }
+  72% { transform: translateX(4px); }
+  88% { transform: translateX(-2px); }
+}
+
+@keyframes popCorrect {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+@keyframes trophyBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.06); }
+}
+
+.welcome-badge {
+  font-size: 46px;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.intro {
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.9;
+  font-size: 16.5px;
+  margin: 0 0 24px;
+}
+
+label {
+  display: block;
+  font-weight: 700;
+  color: var(--purple);
+  margin: 0 0 9px;
+  font-size: 16px;
+}
+
+input {
+  width: 100%;
+  padding: 15px 18px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  font-size: 17px;
+  font-family: inherit;
+  color: var(--ink);
+  background: #faf8ff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+input:focus {
+  border-color: var(--purple);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.14);
+}
+
+.btn {
+  border: 0;
+  border-radius: 16px;
+  padding: 14px 28px;
+  background: linear-gradient(120deg, #7c3aed 0%, #ec4899 55%, #f97316 100%);
+  background-size: 180% 180%;
+  background-position: 0% 50%;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(219, 39, 119, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s, background-position 0.3s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(124, 58, 237, 0.32);
+  background-position: 100% 50%;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+.actions.quiz-actions {
+  justify-content: flex-start;
+}
+
+.progressline {
+  height: 11px;
+  background: #f1ecff;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0 0 18px;
+  box-shadow: inset 0 1px 3px rgba(124, 58, 237, 0.12);
+}
+
+.progressline span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #06b6d4 0%, #7c3aed 50%, #ec4899 100%);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.meta .pill {
+  background: #f5f3ff;
+  color: var(--purple);
+  padding: 5px 13px;
+  border-radius: 999px;
+}
+
+.meta .timer-pill {
+  background: linear-gradient(120deg, #e0f2fe 0%, #f3e8ff 100%);
+  color: #6d28d9;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-weight: 800;
+  border: 1px solid #ddd6fe;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.meta .timer-pill.warning {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+  animation: pulseTimer 1s ease-in-out infinite;
+}
+
+@keyframes pulseTimer {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.time-up-banner {
+  background: #fee2e2;
+  border: 2px solid #fca5a5;
+  color: #991b1b;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.meta .player-pill {
+  background: #ecfeff;
+  color: #0e7490;
+  padding: 5px 13px;
+  border-radius: 999px;
+}
+
+.reference {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(120deg, #ffedd5 0%, #fce7f3 100%);
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.question {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.75;
+  margin: 0 0 20px;
+  color: var(--ink);
+}
+
+.options {
+  display: grid;
+  gap: 12px;
+}
+
+.option {
+  width: 100%;
+  text-align: right;
+  border: 2px solid var(--line);
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 14px 18px;
+  font: 600 17px/1.6 'Cairo', Tahoma, Arial, sans-serif;
+  cursor: pointer;
+  color: var(--ink);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.05);
+  transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.option:hover:not(:disabled) {
+  border-color: var(--teal);
+  background: #f0fdfa;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(6, 182, 212, 0.14);
+}
+
+.option:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.option.correct {
+  background: var(--green-bg);
+  border-color: var(--green);
+  color: #14532d;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.2);
+  animation: popCorrect 0.35s ease;
+}
+
+.option.wrong {
+  background: var(--red-bg);
+  border-color: var(--red);
+  color: #7f1d1d;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.18);
+  animation: shakeWrong 0.42s ease;
+}
+
+.feedback {
+  display: none;
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.7;
+  animation: fadeSlideIn 0.28s ease;
+}
+
+.feedback.show {
+  display: block;
+}
+
+.feedback.good {
+  background: linear-gradient(120deg, #dcfce7 0%, #d1fae5 100%);
+  border: 2px solid #86efac;
+  color: #166534;
+}
+
+.feedback.bad {
+  background: linear-gradient(120deg, #fff1f2 0%, #fee2e2 100%);
+  border: 2px solid #fca5a5;
+  color: #991b1b;
+}
+
+.note {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-top: 20px;
+  text-align: center;
+  background: #faf5ff;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px dashed #d8b4fe;
+}
+
+.score {
+  text-align: center;
+  background: linear-gradient(135deg, #f3e8ff 0%, #fce7f3 45%, #cffafe 100%);
+  border: 2px solid #ffffff;
+  border-radius: 24px;
+  padding: 28px 22px;
+  margin: 14px 0 24px;
+  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.14);
+}
+
+.score .trophy {
+  font-size: 52px;
+  display: inline-block;
+  margin-bottom: 6px;
+  animation: trophyBounce 2.2s ease-in-out infinite;
+}
+
+.score .who {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--purple);
+  margin-bottom: 8px;
+}
+
+.score .number {
+  display: inline-block;
+  font-size: 42px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(120deg, #7c3aed, #ec4899, #f97316);
+  padding: 6px 28px;
+  border-radius: 999px;
+  margin: 6px 0 12px;
+  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.25);
+}
+
+.score .msg {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.7;
+}
+
+.review-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--purple);
+  margin: 10px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.review-item {
+  border: 2px solid #ede9fe;
+  background: #fdfcff;
+  border-radius: 18px;
+  padding: 16px 18px;
+  margin-top: 12px;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.05);
+}
+
+.review-item h3 {
+  font-size: 16.5px;
+  line-height: 1.7;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.review-item p {
+  margin: 6px 0;
+  line-height: 1.7;
+  font-weight: 600;
+}
+
+.right {
+  color: #15803d;
+  font-weight: 800;
+}
+
+.wrongtxt {
+  color: #b91c1c;
+  font-weight: 800;
+}
+
+.all-right-box {
+  text-align: center;
+  background: linear-gradient(120deg, #dcfce7, #cffafe);
+  border: 2px solid #86efac;
+  color: #166534;
+  padding: 18px;
+  border-radius: 18px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 540px) {
+  body {
+    padding: 0;
+    background: linear-gradient(180deg, #f3e8ff 0%, #fce7f3 50%, #ecfeff 100%);
+    align-items: stretch;
+  }
+  .app {
+    border-radius: 0;
+    min-height: 100vh;
+    box-shadow: none;
+    border: 0;
+  }
+  header {
+    padding: 24px 16px 20px;
+  }
+  main {
+    padding: 22px 16px 32px;
+  }
+  .question {
+    font-size: 19px;
+  }
+  .option {
+    font-size: 16px;
+    padding: 13px 15px;
+  }
+  .btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="app">
+  <header>
+    <div class="small">📖 مسابقة الكتاب المقدس</div>
+    <h1>سفر الملوك الثاني – الإصحاح الخامس والعشرون</h1>
+  </header>
+
+  <main>
+    <section id="start" class="screen active">
+      <div class="welcome-badge">✨🌟✨</div>
+      <p class="intro">أهلاً بيك في المسابقة!<br>اقرأ كل سؤال واختار إجابة واحدة. هتظهرلك نتيجة إجابتك فورًا، وبعدها تقدر تنتقل للسؤال اللي بعده.</p>
+      <label for="playerName">اكتب اسمك</label>
+      <input id="playerName" type="text" maxlength="50" placeholder="اسم المتسابق" autocomplete="name">
+      <div class="actions">
+        <button class="btn" id="startBtn">ابدأ المسابقة 🚀</button>
+      </div>
+      <p class="note">عدد الأسئلة: 10 – لكل سؤال درجة واحدة. بعد اختيار إجابتك هتظهرلك النتيجة فورًا وتنتقل للسؤال التالي.</p>
+    </section>
+
+    <section id="quiz" class="screen">
+      <div class="progressline"><span id="progress"></span></div>
+      <div class="meta">
+        <span class="pill" id="counter">السؤال 1 من 10</span>
+        <span class="timer-pill" id="timerDisplay">⏱️ 10:00</span>
+        <span class="player-pill" id="playerLabel"></span>
+      </div>
+      <div id="questionWrap" class="question-wrap">
+        <div class="reference" id="reference"></div>
+        <h2 class="question" id="question"></h2>
+        <div class="options" id="options"></div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+      </div>
+      <div class="actions quiz-actions">
+        <button class="btn" id="nextBtn" disabled>السؤال التالي</button>
+      </div>
+    </section>
+
+    <section id="result" class="screen">
+      <div id="timeUpBanner" class="time-up-banner hidden">⏰ انتهى وقت المسابقة (10 دقائق) وتم إغلاق المحاولة وعرض نتيجتك الحالية.</div>
+      <div class="score">
+        <div class="trophy" id="resultTrophy">🏆</div>
+        <div class="who" id="resultName"></div>
+        <div class="number" id="scoreNumber"></div>
+        <div class="msg" id="scoreMessage"></div>
+      </div>
+      <h2 class="review-title">📝 مراجعة الإجابات</h2>
+      <div id="review"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const questions = [
+ {ref:"(2 مل 25: 1–3)",q:"في أي سنة من ملك صدقيا اشتد الجوع في أورشليم؟",a:["السنة التاسعة","السنة العاشرة","السنة الحادية عشرة","السنة الثانية عشرة"],c:2},
+ {ref:"(2 مل 25: 4–5)",q:"أين أدركت جيوش الكلدانيين الملك صدقيا بعد هروبه؟",a:["في برية أريحا","في أرض حماة","عند نهر الفرات","في المصفاة"],c:0},
+ {ref:"(2 مل 25: 6–7)",q:"ماذا فعل الكلدانيون بصدقيا بعد أن أخذوه إلى ملك بابل؟",a:["ألقوه في السجن فقط","أعادوه إلى أورشليم","نفوه إلى مصر","قتلوا بنيه أمام عينيه"],c:3},
+ {ref:"(2 مل 25: 8–10)",q:"ماذا فعل نبوزرادان بأورشليم عندما وصل إليها؟",a:["أعاد بناء أسوارها","أحرق بيت الرب وبيت الملك","أعاد الشعب إلى المدينة","أقام مذبحًا جديدًا في الهيكل"],c:1},
+ {ref:"(2 مل 25: 11–12)",q:"من الذين أبقاهم رئيس الشرط في أرض يهوذا؟",a:["رؤساء الجيوش","الكهنة والحراس","مساكين الأرض من الكرامين والفلاحين","رجال الحرب وأصحاب البأس"],c:2},
+ {ref:"(2 مل 25: 13–17)",q:"إلى أين حمل الكلدانيون نحاس أعمدة الهيكل والقواعد وبحر النحاس؟",a:["إلى بابل","إلى مصر","إلى ربلة","إلى حماة"],c:0},
+ {ref:"(2 مل 25: 18–21)",q:"أين قتل ملك بابل سرايا الكاهن الرئيس والرجال الذين أخذهم نبوزرادان؟",a:["في أورشليم","في برية أريحا","في المصفاة","في ربلة بأرض حماة"],c:3},
+ {ref:"(2 مل 25: 22–24)",q:"من الذي أقامه نبوخذناصر واليًا على الشعب الباقي في أرض يهوذا؟",a:["إسماعيل بن نثنيا","جدليا بن أخيقام بن شافان","يوحنان بن قاريح","سرايا بن تنحومث"],c:1},
+ {ref:"(2 مل 25: 25–26)",q:"ماذا فعل إسماعيل بن نثنيا بجدليا في الشهر السابع؟",a:["أخذه إلى بابل","حبسه في المصفاة","ضربه فمات هو واليهود والكلدانيون","طرده من أرض يهوذا"],c:2},
+ {ref:"(2 مل 25: 27–30)",q:"ماذا فعل أويل مرودخ ملك بابل بيهوياكين بعد إخراجه من السجن؟",a:["كلمه بخير وجعل كرسيه فوق كراسي الملوك","أعاده إلى السجن بعد أيام","أرسله إلى أرض يهوذا","جعله مسؤولًا عن جيش بابل"],c:0}
+];
+
+const $ = id => document.getElementById(id);
+let player = "", index = 0, answers = [], locked = false;
+const STORAGE_KEY = "bible_quiz_2kings25_v1";
+const QUIZ_DURATION_MS = 10 * 60 * 1000; // 10 minutes
+let endTime = 0;
+let timerInterval = null;
+let timedOut = false;
+
+// Soft celebratory confetti animation
+const confettiCanvas = $("confetti-canvas");
+const ctx = confettiCanvas.getContext("2d");
+let particles = [];
+let animId = null;
+
+function resizeCanvas() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function launchConfetti(count = 55) {
+  const colors = ["#7c3aed", "#ec4899", "#06b6d4", "#f97316", "#facc15", "#22c55e"];
+  const cx = confettiCanvas.width / 2;
+  const cy = Math.min(confettiCanvas.height * 0.38, 280);
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 3 + Math.random() * 6.5;
+    particles.push({
+      x: cx + (Math.random() - 0.5) * 80,
+      y: cy + (Math.random() - 0.5) * 40,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 3.2,
+      size: 6 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rotation: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 10,
+      gravity: 0.16,
+      alpha: 1,
+      decay: 0.012 + Math.random() * 0.01
+    });
+  }
+  if (!animId) updateConfetti();
+}
+
+function updateConfetti() {
+  ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  particles = particles.filter(p => p.alpha > 0.02);
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += p.gravity;
+    p.rotation += p.rotSpeed;
+    p.alpha -= p.decay;
+    ctx.save();
+    ctx.globalAlpha = Math.max(p.alpha, 0);
+    ctx.translate(p.x, p.y);
+    ctx.rotate((p.rotation * Math.PI) / 180);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.65);
+    ctx.restore();
+  });
+  if (particles.length > 0) {
+    animId = requestAnimationFrame(updateConfetti);
+  } else {
+    animId = null;
+    ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  }
+}
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ player, index, answers, locked, endTime }));
+  } catch (e) {}
+}
+
+function formatTime(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function updateTimerUI() {
+  const remaining = endTime - Date.now();
+  const el = $("timerDisplay");
+  if (remaining <= 0) {
+    el.textContent = "⏱️ 00:00";
+    el.classList.add("warning");
+    stopTimer();
+    timedOut = true;
+    locked = true;
+    save();
+    renderResult({ player, answers, locked: true, timedOut: true });
+    return;
+  }
+  el.textContent = `⏱️ ${formatTime(remaining)}`;
+  if (remaining <= 60 * 1000) {
+    el.classList.add("warning");
+  } else {
+    el.classList.remove("warning");
+  }
+}
+
+function startTimer() {
+  stopTimer();
+  updateTimerUI();
+  timerInterval = setInterval(updateTimerUI, 500);
+}
+
+function loadSaved() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  } catch (e) {
+    return null;
+  }
+}
+
+function startQuiz() {
+  const name = $("playerName").value.trim();
+  if (!name) {
+    $("playerName").focus();
+    alert("من فضلك اكتب اسمك الأول.");
+    return;
+  }
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  player = name;
+  index = 0;
+  answers = [];
+  locked = false;
+  timedOut = false;
+  endTime = Date.now() + QUIZ_DURATION_MS;
+  $("playerLabel").textContent = "المتسابق: " + player;
+  save();
+  renderQuestion();
+  show("quiz");
+  startTimer();
+}
+
+function renderQuestion() {
+  const q = questions[index];
+  $("counter").textContent = `السؤال ${index + 1} من ${questions.length}`;
+  $("progress").style.width = `${(index / questions.length) * 100}%`;
+  $("reference").textContent = q.ref;
+  $("question").textContent = q.q;
+  $("options").innerHTML = "";
+  $("feedback").className = "feedback";
+  $("feedback").textContent = "";
+
+  const wrap = $("questionWrap");
+  wrap.classList.remove("fade-in");
+  void wrap.offsetWidth;
+  wrap.classList.add("fade-in");
+
+  q.a.forEach((choice, i) => {
+    const b = document.createElement("button");
+    b.className = "option";
+    b.textContent = `${["أ", "ب", "ج", "د"][i]}) ${choice}`;
+    b.addEventListener("click", () => choose(i));
+    $("options").appendChild(b);
+  });
+
+  $("nextBtn").disabled = true;
+  $("nextBtn").textContent = index === questions.length - 1 ? "عرض النتيجة 🏆" : "السؤال التالي ⬅️";
+}
+
+function choose(choice) {
+  if (answers[index] !== undefined) return;
+  const q = questions[index];
+  answers[index] = choice;
+  const buttons = [...$("options").querySelectorAll("button")];
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.c) b.classList.add("correct");
+    if (i === choice && choice !== q.c) b.classList.add("wrong");
+  });
+  const fb = $("feedback");
+  if (choice === q.c) {
+    fb.textContent = "إجابة صحيحة! برافو عليك 🎉";
+    fb.className = "feedback show good";
+    launchConfetti(48);
+  } else {
+    fb.textContent = `ولا يهمك! الإجابة الصحيحة هي: ${["أ", "ب", "ج", "د"][q.c]}) ${q.a[q.c]}`;
+    fb.className = "feedback show bad";
+  }
+  $("nextBtn").disabled = false;
+  save();
+}
+
+function next() {
+  if (answers[index] === undefined) return;
+  if (index < questions.length - 1) {
+    index++;
+    save();
+    renderQuestion();
+  } else {
+    stopTimer();
+    locked = true;
+    save();
+    renderResult({ player, answers, locked: true, timedOut: false });
+  }
+}
+
+function renderResult(data) {
+  stopTimer();
+  player = data.player || player;
+  answers = data.answers || answers;
+  locked = true;
+  if (data.timedOut) {
+    $("timeUpBanner").classList.remove("hidden");
+  } else {
+    $("timeUpBanner").classList.add("hidden");
+  }
+  const score = questions.reduce((n, q, i) => n + (answers[i] === q.c ? 1 : 0), 0);
+  $("resultName").textContent = player;
+  $("scoreNumber").textContent = `${score} / ${questions.length}`;
+  if (score === 10) {
+    $("resultTrophy").textContent = "👑";
+    $("scoreMessage").textContent = "اسطوري! كل إجاباتك صحيحة، good job! 🎉";
+  } else if (score >= 7) {
+    $("resultTrophy").textContent = "🏆";
+    $("scoreMessage").textContent = "ممتاز! نتيجة جميلة ، عايزين احسن المرة اللي جاية! 🌟";
+  } else if (score >= 5) {
+    $("resultTrophy").textContent = "😊";
+    $("scoreMessage").textContent = "كويس جدًا! لسة فيه احسن راجع الأسئلة اللي غلطت فيها. ✨";
+  } else {
+    $("resultTrophy").textContent = "📖";
+    $("scoreMessage").textContent = "ولا يهمك! راجع الإصحاح والمرة اللي جاية ركز اكتر. 💪";
+  }
+
+  $("review").innerHTML = "";
+  questions.forEach((q, i) => {
+    if (answers[i] === q.c) return;
+    const item = document.createElement("div");
+    item.className = "review-item";
+    const h = document.createElement("h3");
+    h.textContent = `${i + 1}. ${q.q} ${q.ref}`;
+    const your = document.createElement("p");
+    your.innerHTML = "إجابتك: ";
+    const yt = document.createElement("span");
+    yt.className = "wrongtxt";
+    yt.textContent = answers[i] === undefined ? "لم تتم الإجابة" : `${["أ", "ب", "ج", "د"][answers[i]]}) ${q.a[answers[i]]}`;
+    your.appendChild(yt);
+    const right = document.createElement("p");
+    right.innerHTML = "الإجابة الصحيحة: ";
+    const rt = document.createElement("span");
+    rt.className = "right";
+    rt.textContent = `${["أ", "ب", "ج", "د"][q.c]}) ${q.a[q.c]}`;
+    right.appendChild(rt);
+    item.append(h, your, right);
+    $("review").appendChild(item);
+  });
+  if (score === questions.length) {
+    $("review").innerHTML = '<div class="all-right-box">🎉 مبروك! لم تخطئ في أي سؤال!</div>';
+  }
+  $("progress").style.width = "100%";
+  show("result");
+  save();
+  if (score >= 7) {
+    setTimeout(() => launchConfetti(75), 200);
+  }
+}
+
+$("startBtn").addEventListener("click", startQuiz);
+$("nextBtn").addEventListener("click", next);
+$("playerName").addEventListener("keydown", e => {
+  if (e.key === "Enter") startQuiz();
+});
+
+const saved = loadSaved();
+if (saved && !saved.locked && saved.player && Array.isArray(saved.answers) && saved.answers.length) {
+  player = saved.player;
+  answers = saved.answers;
+  index = saved.index || 0;
+  endTime = saved.endTime || (Date.now() + QUIZ_DURATION_MS);
+  $("playerName").value = player;
+  $("playerLabel").textContent = "المتسابق: " + player;
+  if (Date.now() >= endTime) {
+    locked = true;
+    save();
+    renderResult({ player, answers, locked: true, timedOut: true });
+  } else {
+    show("quiz");
+    renderQuestion();
+    startTimer();
+    if (answers[index] !== undefined) {
+      const q = questions[index], buttons = [...$("options").querySelectorAll("button")];
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.c) b.classList.add("correct");
+        if (i === answers[index] && answers[index] !== q.c) b.classList.add("wrong");
+      });
+      const fb = $("feedback");
+      fb.textContent = answers[index] === q.c
+        ? "إجابة صحيحة! برافو عليك 🎉"
+        : `ولا يهمك! الإجابة الصحيحة هي: ${["أ", "ب", "ج", "د"][q.c]}) ${q.a[q.c]}`;
+      fb.className = `feedback show ${answers[index] === q.c ? "good" : "bad"}`;
+      $("nextBtn").disabled = false;
+    }
+  }
+}
+</script>
+</body>
+</html>
