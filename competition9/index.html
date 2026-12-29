@@ -648,11 +648,12 @@ let timedOut = false;
 
 // Soft celebratory confetti animation
 const confettiCanvas = $("confetti-canvas");
-const ctx = confettiCanvas.getContext("2d");
+const ctx = confettiCanvas && confettiCanvas.getContext ? confettiCanvas.getContext("2d") : null;
 let particles = [];
 let animId = null;
 
 function resizeCanvas() {
+  if (!confettiCanvas) return;
   confettiCanvas.width = window.innerWidth;
   confettiCanvas.height = window.innerHeight;
 }
@@ -684,6 +685,7 @@ function launchConfetti(count = 55) {
 }
 
 function updateConfetti() {
+  if (!ctx || !confettiCanvas) return;
   ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
   particles = particles.filter(p => p.alpha > 0.02);
   particles.forEach(p => {
@@ -713,9 +715,12 @@ function show(id) {
   $(id).classList.add("active");
 }
 
+const memoryStore = {};
 function save() {
+  const payload = JSON.stringify({ player, index, answers, locked, endTime, timedOut });
+  memoryStore[STORAGE_KEY] = payload;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ player, index, answers, locked, endTime }));
+    localStorage.setItem(STORAGE_KEY, payload);
   } catch (e) {}
 }
 
@@ -762,9 +767,14 @@ function startTimer() {
 
 function loadSaved() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    const raw = localStorage.getItem(STORAGE_KEY) || memoryStore[STORAGE_KEY] || "null";
+    return JSON.parse(raw);
   } catch (e) {
-    return null;
+    try {
+      return JSON.parse(memoryStore[STORAGE_KEY] || "null");
+    } catch (e2) {
+      return null;
+    }
   }
 }
 
@@ -916,38 +926,52 @@ function renderResult(data) {
 $("startBtn").addEventListener("click", startQuiz);
 $("nextBtn").addEventListener("click", next);
 $("playerName").addEventListener("keydown", e => {
-  if (e.key === "Enter") startQuiz();
+  if (e.key === "Enter") {
+    e.preventDefault();
+    startQuiz();
+  }
+});
+document.addEventListener("click", e => {
+  const target = e.target && e.target.closest ? e.target.closest("#startBtn, #nextBtn") : null;
+  if (!target) return;
+  if (target.id === "startBtn" && !$("quiz").classList.contains("active")) startQuiz();
+  if (target.id === "nextBtn" && !target.disabled) next();
 });
 
 const saved = loadSaved();
-if (saved && !saved.locked && saved.player && Array.isArray(saved.answers) && saved.answers.length) {
+if (saved && saved.player) {
   player = saved.player;
-  answers = saved.answers;
-  index = saved.index || 0;
+  answers = Array.isArray(saved.answers) ? saved.answers : [];
+  index = Math.min(Math.max(saved.index || 0, 0), questions.length - 1);
   endTime = saved.endTime || (Date.now() + QUIZ_DURATION_MS);
   $("playerName").value = player;
   $("playerLabel").textContent = "المتسابق: " + player;
-  if (Date.now() >= endTime) {
-    locked = true;
-    save();
-    renderResult({ player, answers, locked: true, timedOut: true });
-  } else {
-    show("quiz");
-    renderQuestion();
-    startTimer();
-    if (answers[index] !== undefined) {
-      const q = questions[index], buttons = [...$("options").querySelectorAll("button")];
-      buttons.forEach((b, i) => {
-        b.disabled = true;
-        if (i === q.c) b.classList.add("correct");
-        if (i === answers[index] && answers[index] !== q.c) b.classList.add("wrong");
-      });
-      const fb = $("feedback");
-      fb.textContent = answers[index] === q.c
-        ? "إجابة صحيحة! برافو عليك 🎉"
-        : `ولا يهمك! الإجابة الصحيحة هي: ${["أ", "ب", "ج", "د"][q.c]}) ${q.a[q.c]}`;
-      fb.className = `feedback show ${answers[index] === q.c ? "good" : "bad"}`;
-      $("nextBtn").disabled = false;
+
+  if (saved.locked) {
+    renderResult({ player, answers, locked: true, timedOut: Boolean(saved.timedOut) });
+  } else if (answers.length || saved.index > 0 || saved.endTime) {
+    if (Date.now() >= endTime) {
+      locked = true;
+      save();
+      renderResult({ player, answers, locked: true, timedOut: true });
+    } else {
+      show("quiz");
+      renderQuestion();
+      startTimer();
+      if (answers[index] !== undefined) {
+        const q = questions[index], buttons = [...$("options").querySelectorAll("button")];
+        buttons.forEach((b, i) => {
+          b.disabled = true;
+          if (i === q.c) b.classList.add("correct");
+          if (i === answers[index] && answers[index] !== q.c) b.classList.add("wrong");
+        });
+        const fb = $("feedback");
+        fb.textContent = answers[index] === q.c
+          ? "إجابة صحيحة! برافو عليك 🎉"
+          : `ولا يهمك! الإجابة الصحيحة هي: ${["أ", "ب", "ج", "د"][q.c]}) ${q.a[q.c]}`;
+        fb.className = `feedback show ${answers[index] === q.c ? "good" : "bad"}`;
+        $("nextBtn").disabled = false;
+      }
     }
   }
 }
